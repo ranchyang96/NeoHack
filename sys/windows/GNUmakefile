@@ -54,7 +54,7 @@ SOUND_LIBRARIES = windsound
 # Do you want debug information in the executable?
 #
 
-DEBUGINFO = Y
+DEBUGINFO = N
 
 #
 #---------------------------------------------------------------
@@ -268,6 +268,7 @@ WCHAIN  =../win/chain
 WCURSES =../win/curses
 WSHR    =../win/share
 QT      =../win/Qt
+WSDL2   =../win/sdl2
 SNDWAVDIR = ../sound/wav
 BinDir = ../binary
 PkgDir = ../package
@@ -1346,6 +1347,62 @@ CLEAN_DIR += $(ONHW)
 CLEAN_FILE += $(NHWTARGETS) $(NHWOBJS) $(NHWRES) $(BMPS) $(WAV)
 
 #==========================================
+# nethacksdl2
+#==========================================
+SDL2_CFLAGS = $(shell pkg-config --cflags sdl2 SDL2_image SDL2_ttf)
+SDL2_LIBS = $(shell pkg-config --libs sdl2 SDL2_image SDL2_ttf)
+
+CFLAGSSDL2 = $(CFLAGS) $(CFLAGSXTRA) $(COMMONDEF) $(DLBFLG) \
+	-DSDL2_GRAPHICS -DNOTTYGRAPHICS $(SDL2_CFLAGS)
+CPPFLAGSSDL2 = $(CFLAGS) $(CPPFLAGSXTRA) $(COMMONDEF) $(DLBFLG) \
+	-DSDL2_GRAPHICS -DNOTTYGRAPHICS $(SDL2_CFLAGS)
+
+ONHSDL2 = $(O)nethacksdl2
+SDL2ONLY = sdl2_procs.o
+NHSDL2OBJS = $(addprefix $(ONHSDL2)/, $(COREOBJS) $(SDL2ONLY))
+DATESDL2_O = $(ONHSDL2)/date.o
+
+.PHONY: nethacksdl2
+nethacksdl2: $(ONHSDL2)/nethacksdl2.exe
+
+$(ONHSDL2)/nethacksdl2.exe: $(NHSDL2OBJS) $(DATESDL2_O) $(LUALIB) $(HLHACKLIB)
+	$(ld) $(LDFLAGS) -mconsole $^ $(HLHACKLIB) $(LIBS) $(SDL2_LIBS) -Wl,-Bstatic -lstdc++ -Wl,-Bdynamic -o$@
+
+$(ONHSDL2)/date.o: $(SRC)/date.c $(NHSDL2OBJS) | $(ONHSDL2)
+	$(cc) $(CFLAGSSDL2) $(GITHASH) $(GITBRANCH) $(GITPREFIX) $< -o$@
+
+$(ONHSDL2)/cppregex.o: $(SSYS)/cppregex.cpp $(NHLUAH) | $(ONHSDL2)
+	$(cc) $(CPPFLAGSSDL2) $< -o$@
+
+$(ONHSDL2)/%.o: $(SRC)/%.c $(NHLUAH) | $(ONHSDL2)
+	$(cc) $(CFLAGSSDL2) $< -o$@
+
+$(ONHSDL2)/%.o: $(WSDL2)/%.c $(NHLUAH) | $(ONHSDL2)
+	$(cc) $(CFLAGSSDL2) $< -o$@
+
+$(ONHSDL2)/%.o: $(SSYS)/%.c $(NHLUAH) | $(ONHSDL2)
+	$(cc) $(CFLAGSSDL2) $< -o$@
+
+$(ONHSDL2)/%.o: $(MSWSYS)/%.c $(NHLUAH) | $(ONHSDL2)
+	$(cc) $(CFLAGSSDL2) $< -o$@
+
+ifeq "$(SOUND_WINDSOUND)" "Y"
+$(ONHSDL2)/%.o: ../sound/windsound/%.c $(NHLUAH) | $(ONHSDL2)
+	$(cc) $(CFLAGSSDL2) $< -o$@
+endif
+
+ifeq "$(SOUND_FMOD)" "Y"
+$(ONHSDL2)/%.o: ../sound/fmod/%.c $(NHLUAH) | $(ONHSDL2)
+	$(cc) $(CFLAGSSDL2) $< -o$@
+endif
+
+$(ONHSDL2):
+	@mkdir -p $@
+
+CLEAN_DIR += $(ONHSDL2)
+CLEAN_FILE += $(ONHSDL2)/nethacksdl2.exe $(NHSDL2OBJS) $(DATESDL2_O)
+
+#==========================================
 # nethack
 #==========================================
 CFLAGSNH = $(CFLAGSU) $(CFLAGSXTRA) $(SOUNDLIBINCL) -DNO_TILE_C -D_LIB -DWIN32CON $(SOUNDLIBDEFS)
@@ -1466,7 +1523,7 @@ CLEAN_FILE += $(NHTARGET) $(NHOBJS) $(NHRES)
 #==========================================
 
 .PHONY: all clean default binary lua makedefs recover $(PDCURSES) $(PDCURSES)w \
-	tile2bmp tilemap uudecode dlb nethackw nethack tileutil \
+	tile2bmp tilemap uudecode dlb nethackw nethack nethacksdl2 tileutil \
 	fetchlua fetchpdcurses
 
 #

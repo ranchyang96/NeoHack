@@ -80,6 +80,8 @@ HANDLE hStdOut;
 char default_window_sys[7] =
 #if defined(MSWIN_GRAPHICS)
             "mswin";
+#elif defined(SDL2_GRAPHICS)
+            "sdl2";
 #elif defined(TTY_GRAPHICS)
             "tty";
 #endif
@@ -225,7 +227,7 @@ _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);*/
 
     program_state.early_options = 1;
 
-#if !defined(MSWIN_GRAPHICS)
+#if !defined(MSWIN_GRAPHICS) && !defined(SDL2_GRAPHICS)
     nethack_enter_consoletty();
     consoletty_open(1);
 #endif
@@ -239,6 +241,8 @@ _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);*/
     if (!windowtype) {
 #ifdef MSWIN_GRAPHICS
         windowtype = "mswin";
+#elif defined(SDL2_GRAPHICS)
+        windowtype = "sdl2";
 #else
         windowtype = "tty";
 #endif

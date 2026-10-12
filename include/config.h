@@ -59,6 +59,7 @@
 /* #define X11_GRAPHICS */   /* X11 interface */
 /* #define QT_GRAPHICS */    /* Qt interface */
 /* #define MSWIN_GRAPHICS */ /* Windows NT, CE, Graphics */
+/* #define SDL2_GRAPHICS */   /* SDL2 pixel graphics interface */
 
 /*
  * Define the default window system.  This should be one that is compiled
@@ -144,6 +145,12 @@
 #ifdef SHIM_GRAPHICS
 #ifndef DEFAULT_WINDOW_SYS
 #define DEFAULT_WINDOW_SYS "shim"
+#endif
+#endif
+
+#ifdef SDL2_GRAPHICS
+#ifndef DEFAULT_WINDOW_SYS
+#define DEFAULT_WINDOW_SYS "sdl2"
 #endif
 #endif
 
